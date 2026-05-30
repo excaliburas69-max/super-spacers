@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPACERS PRO // ASTRO-HUB SYSTEM</title>
+    <script src="https://js.pusher.com/8.0.1/pusher.min.js"></script>
+    <style>
+        :root { --main-bg: #0b0e14; --panel-bg: #161b22; --accent: #58a6ff; --text: #c9d1d9; }
+        body { background: var(--main-bg); color: var(--text); font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; }
+        
+        /* FULL GÜÇLÜ GRID YAPISI */
+        .wrapper { display: grid; grid-template-columns: 250px 1fr 300px; height: 100vh; gap: 1px; background: #30363d; }
+        .sidebar, .main, .admin-bar { background: var(--panel-bg); padding: 20px; overflow-y: auto; }
+        
+        h3 { color: var(--accent); border-bottom: 1px solid #30363d; padding-bottom: 10px; }
+        .chat-log { height: 75vh; border: 1px solid #30363d; padding: 10px; margin-bottom: 10px; background: #0d1117; }
+        
+        input, button { width: 100%; padding: 10px; margin: 5px 0; background: #21262d; border: 1px solid #30363d; color: white; border-radius: 4px; }
+        button { cursor: pointer; background: var(--accent); font-weight: bold; }
+        button:hover { filter: brightness(1.2); }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="sidebar">
+        <h3>🚀 İSTASYON ODALARI</h3>
+        <div id="room-nav">
+            <div style="padding:10px; cursor:pointer;" onclick="setRoom('Genel')"># Genel-Gözlem</div>
+            <div style="padding:10px; cursor:pointer;" onclick="setRoom('Teknik')"># Teknik-Destek</div>
+        </div>
+        <hr>
+        <input type="text" id="new-room-name" placeholder="Yeni Oda Adı...">
+        <button onclick="addRoom()">Oda Oluştur</button>
+    </div>
+
+    <div class="main">
+        <h2 id="room-name"># Genel-Gözlem</h2>
+        <div id="msg-box" class="chat-log"></div>
+        <input type="text" id="msg-input" placeholder="Mesaj gönder...">
+        <button onclick="postMsg()">YAYINLA</button>
+    </div>
+
+    <div class="admin-bar">
+        <h3>🛠️ SİSTEM YÖNETİMİ</h3>
+        <input type="text" id="username" placeholder="Kullanıcı Adı...">
+        <input type="password" id="pass" placeholder="Admin Şifresi...">
+        <button onclick="login()">BAĞLAN</button>
+        <div id="admin-tools" style="display:none; margin-top:20px; border-top:1px solid #444;">
+            <p>Admin Yetkisi Aktif!</p>
+            <button onclick="clean()">Tüm Veriyi Sıfırla</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const pusher = new Pusher('7b6f6cd9e97cb8a49ba5', { cluster: 'eu' });
+    const channel = pusher.subscribe('spacers-pro');
+    let room = 'Genel', nick = 'Gezgin';
+
+    function setRoom(r) { room = r; document.getElementById('room-name').innerText = '# ' + r; }
+    
+    function login() {
+        nick = document.getElementById('username').value;
+        if(document.getElementById('pass').value === "1453") document.getElementById('admin-tools').style.display = 'block';
+    }
+
+    function postMsg() {
+        let txt = document.getElementById('msg-input').value;
+        fetch('https://api.allorigins.win/get?url=' + encodeURIComponent('https://hooks.zapier.com/hooks/catch/15234562/39g6j8z/?data=' + btoa(JSON.stringify({r:room, n:nick, m:txt}))));
+    }
+
+    channel.bind('data', (d) => {
+        document.getElementById('msg-box').innerHTML += `<div><strong>${d.n}</strong>: ${d.m}</div>`;
+    });
+</script>
+</body>
+</html>
